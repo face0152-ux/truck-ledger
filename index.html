@@ -60,7 +60,7 @@
 
   .top-bar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 14px;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-badge {
@@ -71,12 +71,26 @@
   }
   .brand-title { font-weight: 900; font-size: 20px; letter-spacing: -0.4px; }
   .brand-sub { font-size: 12px; color: var(--text-sub); }
-  .month-pill {
-    display: flex; align-items: center; gap: 6px;
+
+  .date-pill {
+    display: flex; align-items: center; gap: 4px;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700;
+    border-radius: 999px; padding: 4px 10px;
   }
-  .month-btn { border: none; background: transparent; color: var(--text-sub); font-size: 15px; cursor: pointer; padding: 2px 4px; }
+  .date-nav {
+    border: none; background: transparent; color: var(--text-sub);
+    font-size: 14px; cursor: pointer; padding: 4px 6px;
+  }
+  .date-input {
+    border: none; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 800;
+    cursor: pointer; outline: none;
+  }
+  .today-btn {
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--accent); border-radius: 999px; padding: 3px 8px;
+    font-size: 11px; font-weight: 800; cursor: pointer;
+  }
 
   .hero {
     background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
@@ -87,13 +101,15 @@
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
     background: linear-gradient(90deg, var(--accent), #fbbf24);
   }
-  .hero-label { font-size: 13px; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; }
+  .hero-label { font-size: 13px; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .hero-count {
     background: var(--surface-2); border: 1px solid var(--border);
-    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
   }
-  .hero-net { font-size: 34px; font-weight: 900; letter-spacing: -0.8px; margin: 6px 0 14px; }
+  .hero-net { font-size: 34px; font-weight: 900; letter-spacing: -0.8px; margin: 6px 0 4px; }
   .hero-net span { font-size: 16px; font-weight: 600; margin-left: 4px; color: var(--text-sub); }
+  .hero-month-sub { font-size: 12px; color: var(--text-sub); margin-bottom: 12px; }
+  .hero-month-sub strong { color: var(--text); }
 
   .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
@@ -123,6 +139,10 @@
   }
   .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .panel-title { font-weight: 900; font-size: 17px; }
+  .date-badge {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); padding: 3px 9px; border-radius: 999px;
+  }
 
   .cfg-box {
     background: var(--surface-2); border: 1px solid var(--border);
@@ -186,11 +206,11 @@
     cursor: pointer; margin-top: 6px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
   }
 
-  .filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .tabs { display: flex; gap: 6px; }
+  .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
   .tab {
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sub);
-    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .tab.active { background: var(--text); color: var(--surface); border-color: var(--text); }
   .export-link {
@@ -228,22 +248,24 @@
       <div class="brand-badge">운</div>
       <div>
         <div class="brand-title">차주 10초 장부</div>
-        <div class="brand-sub">티맵 거리·톨비 자동계산 · 미수금 관리</div>
+        <div class="brand-sub">티맵 거리·톨비 자동계산 · 일별/월별 관리</div>
       </div>
     </div>
-    <div class="month-pill">
-      <button class="month-btn" id="prevMonth" aria-label="이전 달">◀</button>
-      <span id="monthLabel">2026.12</span>
-      <button class="month-btn" id="nextMonth" aria-label="다음 달">▶</button>
+    <div class="date-pill">
+      <button type="button" class="date-nav" id="prevDay" aria-label="전날">◀</button>
+      <input type="date" class="date-input" id="datePicker">
+      <button type="button" class="date-nav" id="nextDay" aria-label="다음날">▶</button>
+      <button type="button" class="today-btn" id="todayBtn">오늘</button>
     </div>
   </div>
 
   <div class="hero">
     <div class="hero-label">
-      <span>이번 달 내 손에 남는 돈 (순수익)</span>
+      <span id="heroTitle">선택한 날 손에 남는 돈 (순수익)</span>
       <span class="hero-count" id="tripCount">0건</span>
     </div>
     <div class="hero-net" id="netTotal">0<span>원</span></div>
+    <div class="hero-month-sub" id="monthSummaryLine">이번 달 누적: 순수익 <strong>0원</strong> (0건)</div>
     <div class="stat-grid">
       <div class="stat-box">
         <div class="stat-k">총 운임</div>
@@ -262,11 +284,11 @@
 
   <div class="alert-strip">
     <div class="pill-card warn">
-      <span>아직 못 받은 돈 (미수금)</span>
+      <span>이번 달 미수금</span>
       <strong id="unpaidTotal">0원</strong>
     </div>
     <div class="pill-card tax">
-      <span>세금 떼어둘 돈 (약 10%)</span>
+      <span>이번 달 세금 떼어둘 돈 (10%)</span>
       <strong id="taxReserve">0원</strong>
     </div>
   </div>
@@ -274,8 +296,8 @@
   <div class="main-grid">
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">오늘 운행 기록</div>
-        <span style="font-size:12px;color:var(--text-sub)" id="todayDateLabel"></span>
+        <div class="panel-title">운행 기록</div>
+        <span class="date-badge" id="formDateBadge"></span>
       </div>
 
       <div class="cfg-box">
@@ -369,7 +391,8 @@
     <div class="panel">
       <div class="filter-bar">
         <div class="tabs">
-          <button type="button" class="tab active" data-filter="all">전체</button>
+          <button type="button" class="tab active" data-filter="day">오늘(선택일)</button>
+          <button type="button" class="tab" data-filter="month">이번 달</button>
           <button type="button" class="tab" data-filter="unpaid">미수금만</button>
         </div>
         <a href="#" class="export-link" id="csvLink" download="차주장부.csv">엑셀(CSV) 저장</a>
@@ -384,25 +407,31 @@
 (() => {
   const TMAP_KEY = 'UhPjwHfiw35kiAAg7IREA6XxkULw8DZo7qN2018e';
   const PREFIX = 'truck_pub_trip_';
-  const INIT_KEY = 'truck_pub_init_v1';
   const CFG_KEY = 'truck_pub_cfg_v1';
 
   const DEFAULT_EFF = { "1": 8.5, "3": 5.5, "4": 4.2, "5": 3.5 };
   const SHORT_LABEL = { "1": "1종(1톤)", "3": "3종(5톤)", "4": "4종(11톤)", "5": "5종(추레라)" };
 
-  const now = new Date();
-  let viewYear = now.getFullYear();
-  let viewMonth = now.getMonth() + 1;
+  const pad = (n) => String(n).padStart(2, '0');
+  const toDateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayStr = toDateStr(new Date());
+
+  let selectedDate = todayStr;
   let paidState = true;
-  let filterMode = 'all';
+  let filterMode = 'day';
   let confirmDeleteId = null;
   let lastDistKm = null;
 
   const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
-  const pad = (n) => String(n).padStart(2, '0');
-  const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const datePicker = document.getElementById('datePicker');
+  datePicker.value = selectedDate;
 
-  document.getElementById('todayDateLabel').textContent = todayStr;
+  function clearOldSamples() {
+    if (localStorage.getItem('truck_pub_clean_v2')) return;
+    localStorage.removeItem(PREFIX + 's1');
+    localStorage.removeItem(PREFIX + 's2');
+    localStorage.setItem('truck_pub_clean_v2', '1');
+  }
 
   function loadCfg() {
     let cfg = { vehicle_type: "3", fuel_efficiency: 5.5, diesel_price: 1550 };
@@ -432,13 +461,6 @@
       `내 차: ${SHORT_LABEL[cfg.vehicle_type] || '3종'} · 연비 ${cfg.fuel_efficiency}km/L · 경유 ${fmt(cfg.diesel_price)}원`;
   }
 
-  function clearOldSamples() {
-    if (localStorage.getItem('truck_pub_clean_v2')) return;
-    localStorage.removeItem(PREFIX + 's1');
-    localStorage.removeItem(PREFIX + 's2');
-    localStorage.setItem('truck_pub_clean_v2', '1');
-  }
-
   function loadTrips() {
     const items = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -454,39 +476,70 @@
     return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
 
-  function render() {
-    const ym = `${viewYear}-${pad(viewMonth)}`;
-    document.getElementById('monthLabel').textContent = `${viewYear}.${pad(viewMonth)}`;
+  function shiftDate(days) {
+    const [y, m, d] = selectedDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + days);
+    selectedDate = toDateStr(dt);
+    datePicker.value = selectedDate;
+    render();
+  }
 
-    const allTrips = loadTrips();
-    const monthTrips = allTrips.filter(t => (t.date || '').startsWith(ym));
-
+  function calcSummary(trips) {
     let gross = 0, cost = 0, unpaid = 0;
-    monthTrips.forEach(t => {
+    trips.forEach(t => {
       const f = Number(t.fare) || 0;
       const c = (Number(t.fuel) || 0) + (Number(t.toll) || 0) + (Number(t.fee) || 0);
       gross += f;
       cost += c;
       if (!t.paid) unpaid += f;
     });
-
     const net = gross - cost;
     const rate = gross > 0 ? Math.round((net / gross) * 100) : 0;
     const tax = net > 0 ? Math.round(net * 0.1) : 0;
+    return { gross, cost, net, rate, unpaid, tax };
+  }
 
-    document.getElementById('tripCount').textContent = `${monthTrips.length}건`;
-    document.getElementById('netTotal').innerHTML = `${fmt(net)}<span>원</span>`;
-    document.getElementById('grossTotal').textContent = `${fmt(gross)}원`;
-    document.getElementById('costTotal').textContent = `${fmt(cost)}원`;
-    document.getElementById('marginRate').textContent = `${rate}%`;
-    document.getElementById('unpaidTotal').textContent = `${fmt(unpaid)}원`;
-    document.getElementById('taxReserve').textContent = `${fmt(tax)}원`;
+  function render() {
+    datePicker.value = selectedDate;
+    const ym = selectedDate.slice(0, 7);
+    const isToday = selectedDate === todayStr;
+    const [, mm, dd] = selectedDate.split('-');
+    const shortDate = `${Number(mm)}월 ${Number(dd)}일`;
 
-    const visible = filterMode === 'unpaid' ? monthTrips.filter(t => !t.paid) : monthTrips;
+    document.getElementById('formDateBadge').textContent = isToday ? `오늘 (${selectedDate})` : selectedDate;
+    document.getElementById('saveBtn').textContent = `${shortDate} 기록 저장하기`;
+
+    const allTrips = loadTrips();
+    const dayTrips = allTrips.filter(t => t.date === selectedDate);
+    const monthTrips = allTrips.filter(t => (t.date || '').startsWith(ym));
+
+    const monthStat = calcSummary(monthTrips);
+    const heroStat = filterMode === 'month' ? monthStat : calcSummary(dayTrips);
+    const heroCount = filterMode === 'month' ? monthTrips.length : dayTrips.length;
+
+    document.getElementById('heroTitle').textContent = filterMode === 'month'
+      ? `${Number(mm)}월 한 달 손에 남는 돈 (순수익)`
+      : `${shortDate} 손에 남는 돈 (순수익)`;
+    document.getElementById('tripCount').textContent = `${heroCount}건`;
+    document.getElementById('netTotal').innerHTML = `${fmt(heroStat.net)}<span>원</span>`;
+    document.getElementById('monthSummaryLine').innerHTML =
+      `${Number(mm)}월 누적: 순수익 <strong>${fmt(monthStat.net)}원</strong> (${monthTrips.length}건 · 총 운임 ${fmt(monthStat.gross)}원)`;
+    document.getElementById('grossTotal').textContent = `${fmt(heroStat.gross)}원`;
+    document.getElementById('costTotal').textContent = `${fmt(heroStat.cost)}원`;
+    document.getElementById('marginRate').textContent = `${heroStat.rate}%`;
+    document.getElementById('unpaidTotal').textContent = `${fmt(monthStat.unpaid)}원`;
+    document.getElementById('taxReserve').textContent = `${fmt(monthStat.tax)}원`;
+
+    let visible = dayTrips;
+    if (filterMode === 'month') visible = monthTrips;
+    else if (filterMode === 'unpaid') visible = monthTrips.filter(t => !t.paid);
+
     const listEl = document.getElementById('logList');
-
     if (visible.length === 0) {
-      listEl.innerHTML = `<div class="empty">${filterMode === 'unpaid' ? '미수금 내역이 없습니다.' : '이번 달 기록이 아직 없습니다.'}</div>`;
+      const msg = filterMode === 'day'
+        ? `${shortDate} 기록이 아직 없습니다.`
+        : (filterMode === 'unpaid' ? '이번 달 미수금 내역이 없습니다.' : '이번 달 기록이 아직 없습니다.');
+      listEl.innerHTML = `<div class="empty">${msg}</div>`;
     } else {
       listEl.innerHTML = visible.map(t => {
         const c = (Number(t.fuel) || 0) + (Number(t.toll) || 0) + (Number(t.fee) || 0);
@@ -546,6 +599,19 @@
     };
   }
 
+  datePicker.addEventListener('change', (e) => {
+    if (e.target.value) {
+      selectedDate = e.target.value;
+      render();
+    }
+  });
+  document.getElementById('prevDay').addEventListener('click', () => shiftDate(-1));
+  document.getElementById('nextDay').addEventListener('click', () => shiftDate(1));
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    selectedDate = todayStr;
+    render();
+  });
+
   document.getElementById('cfgToggle').addEventListener('click', () => {
     document.getElementById('cfgBody').classList.toggle('hidden');
   });
@@ -555,13 +621,6 @@
   });
   document.getElementById('cfgEff').addEventListener('change', saveCfg);
   document.getElementById('cfgDiesel').addEventListener('change', saveCfg);
-
-  document.getElementById('prevMonth').addEventListener('click', () => {
-    viewMonth--; if (viewMonth < 1) { viewMonth = 12; viewYear--; } render();
-  });
-  document.getElementById('nextMonth').addEventListener('click', () => {
-    viewMonth++; if (viewMonth > 12) { viewMonth = 1; viewYear++; } render();
-  });
 
   document.querySelectorAll('[data-origin]').forEach(btn => {
     btn.addEventListener('click', () => { document.getElementById('fOrigin').value = btn.dataset.origin; });
@@ -674,7 +733,7 @@
     if (!origin && !dest && fare === 0) return;
 
     const id = 't_' + Date.now();
-    const item = { id, date: todayStr, route, dist: lastDistKm, fare, fuel, toll, fee, paid: paidState };
+    const item = { id, date: selectedDate, route, dist: lastDistKm, fare, fuel, toll, fee, paid: paidState };
     localStorage.setItem(PREFIX + id, JSON.stringify(item));
 
     document.getElementById('fOrigin').value = '';
@@ -686,8 +745,6 @@
     document.getElementById('routeResult').className = 'route-result';
     lastDistKm = null;
 
-    viewYear = now.getFullYear();
-    viewMonth = now.getMonth() + 1;
     render();
   });
 
