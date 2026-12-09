@@ -432,15 +432,11 @@
       `내 차: ${SHORT_LABEL[cfg.vehicle_type] || '3종'} · 연비 ${cfg.fuel_efficiency}km/L · 경유 ${fmt(cfg.diesel_price)}원`;
   }
 
-  function seedIfEmpty() {
-    if (localStorage.getItem(INIT_KEY)) return;
-    const ym = `${viewYear}-${pad(viewMonth)}`;
-    const samples = [
-      { id: 's1', date: `${ym}-${pad(Math.max(1, now.getDate() - 2))}`, route: '경기도 이천시 마장면 → 대구광역시 북구', dist: 225.7, fare: 620000, fuel: 63600, toll: 11800, fee: 30000, paid: true },
-      { id: 's2', date: `${ym}-${pad(Math.max(1, now.getDate() - 1))}`, route: '대구광역시 북구 → 경남 창원시', dist: 96.4, fare: 380000, fuel: 27200, toll: 6200, fee: 20000, paid: false }
-    ];
-    samples.forEach(item => localStorage.setItem(PREFIX + item.id, JSON.stringify(item)));
-    localStorage.setItem(INIT_KEY, '1');
+  function clearOldSamples() {
+    if (localStorage.getItem('truck_pub_clean_v2')) return;
+    localStorage.removeItem(PREFIX + 's1');
+    localStorage.removeItem(PREFIX + 's2');
+    localStorage.setItem('truck_pub_clean_v2', '1');
   }
 
   function loadTrips() {
@@ -722,7 +718,7 @@
   });
 
   loadCfg();
-  seedIfEmpty();
+  clearOldSamples();
   render();
 })();
 </script>
