@@ -1,5 +1,5 @@
-const CACHE_NAME = 'truck-ledger-v4';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'truck-ledger-v5';
+const ASSETS = ['./', './index.html', './manifest.webmanifest?v=5', './icon-192.png?v=5', './icon-512.png?v=5'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
