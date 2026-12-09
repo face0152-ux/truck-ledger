@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>차주 10초 장부</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-sub: #64748b;
+    --accent: #f97316;
+    --accent-soft: rgba(249, 115, 22, 0.12);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.12);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.12);
+    --blue: #2563eb;
+    --blue-soft: rgba(37, 99, 235, 0.1);
+    --radius: 16px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1c2841;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+  }
+  .brand-title { font-weight: 900; font-size: 20px; letter-spacing: -0.4px; }
+  .brand-sub { font-size: 12px; color: var(--text-sub); }
+  .month-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700;
+  }
+  .month-btn { border: none; background: transparent; color: var(--text-sub); font-size: 15px; cursor: pointer; padding: 2px 4px; }
+
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 18px; box-shadow: var(--shadow); margin-bottom: 12px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), #fbbf24);
+  }
+  .hero-label { font-size: 13px; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; }
+  .hero-count {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero-net { font-size: 34px; font-weight: 900; letter-spacing: -0.8px; margin: 6px 0 14px; }
+  .hero-net span { font-size: 16px; font-weight: 600; margin-left: 4px; color: var(--text-sub); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .stat-k { font-size: 11px; color: var(--text-sub); margin-bottom: 3px; }
+  .stat-v { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-v.green { color: var(--green); }
+  .stat-v.red { color: var(--red); }
+  .stat-v.accent { color: var(--accent); }
+
+  .alert-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill-card {
+    flex: 1 1 200px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+  }
+  .pill-card strong { font-size: 14px; font-weight: 800; }
+  .pill-card.warn { border-color: rgba(239, 68, 68, 0.35); background: var(--red-soft); }
+  .pill-card.tax { border-color: rgba(249, 115, 22, 0.35); background: var(--accent-soft); }
+
+  .main-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 780px) {
+    .main-grid { grid-template-columns: 380px 1fr; align-items: start; }
+  }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .panel-title { font-weight: 900; font-size: 17px; }
+
+  .cfg-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+  }
+  .cfg-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; color: var(--text-sub); cursor: pointer;
+  }
+  .cfg-body { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .cfg-body.hidden { display: none; }
+  .cfg-item label { display: block; font-size: 11px; color: var(--text-sub); margin-bottom: 3px; }
+  .cfg-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px; font-size: 12px; color: var(--text); font-family: inherit;
+  }
+
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 5px; }
+  .input {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--text);
+    font-family: inherit; outline: none;
+  }
+  .input:focus { border-color: var(--accent); }
+  .input.mono { font-weight: 700; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-sub);
+    border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .chip:active { transform: scale(0.96); }
+
+  .tmap-btn {
+    width: 100%; border: 1px solid var(--blue); background: var(--blue-soft);
+    color: var(--blue); border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 800;
+    cursor: pointer; margin-bottom: 10px;
+  }
+  .tmap-btn:disabled { opacity: 0.6; cursor: wait; }
+
+  .route-result {
+    background: var(--blue-soft); border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 10px; padding: 9px 11px; font-size: 12px; margin-bottom: 11px; display: none;
+  }
+  .route-result.show { display: block; }
+  .route-result.err { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.3); color: var(--red); }
+
+  .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .status-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .toggle-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sub);
+    border-radius: 10px; padding: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .toggle-btn.active-paid { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .toggle-btn.active-unpaid { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+  .submit-btn {
+    width: 100%; border: none; border-radius: 12px; padding: 13px;
+    font-size: 15px; font-weight: 800; background: var(--accent); color: #fff;
+    cursor: pointer; margin-top: 6px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+  }
+
+  .filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sub);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .export-link {
+    font-size: 12px; font-weight: 700; color: var(--blue); text-decoration: none;
+    background: var(--blue-soft); padding: 6px 10px; border-radius: 8px;
+  }
+
+  .log-list { display: flex; flex-direction: column; gap: 10px; }
+  .log-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+  .log-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .log-route { font-size: 15px; font-weight: 800; }
+  .log-date { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .badge-btn { border: none; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .badge-paid { background: var(--green-soft); color: var(--green); }
+  .badge-unpaid { background: var(--red-soft); color: var(--red); }
+
+  .log-nums {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--text-sub);
+  }
+  .log-net { font-size: 15px; font-weight: 800; color: var(--text); }
+  .del-row { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+  .mini-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
+    border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .mini-btn.danger { color: var(--red); border-color: rgba(239,68,68,0.3); }
+  .empty { text-align: center; padding: 32px 12px; color: var(--text-sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-badge">운</div>
+      <div>
+        <div class="brand-title">차주 10초 장부</div>
+        <div class="brand-sub">티맵 거리·톨비 자동계산 · 미수금 관리</div>
+      </div>
+    </div>
+    <div class="month-pill">
+      <button class="month-btn" id="prevMonth" aria-label="이전 달">◀</button>
+      <span id="monthLabel">2026.12</span>
+      <button class="month-btn" id="nextMonth" aria-label="다음 달">▶</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label">
+      <span>이번 달 내 손에 남는 돈 (순수익)</span>
+      <span class="hero-count" id="tripCount">0건</span>
+    </div>
+    <div class="hero-net" id="netTotal">0<span>원</span></div>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-k">총 운임</div>
+        <div class="stat-v green" id="grossTotal">0원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">경비 (기름·톨·수)</div>
+        <div class="stat-v red" id="costTotal">0원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">실수익률</div>
+        <div class="stat-v accent" id="marginRate">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-strip">
+    <div class="pill-card warn">
+      <span>아직 못 받은 돈 (미수금)</span>
+      <strong id="unpaidTotal">0원</strong>
+    </div>
+    <div class="pill-card tax">
+      <span>세금 떼어둘 돈 (약 10%)</span>
+      <strong id="taxReserve">0원</strong>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">오늘 운행 기록</div>
+        <span style="font-size:12px;color:var(--text-sub)" id="todayDateLabel"></span>
+      </div>
+
+      <div class="cfg-box">
+        <div class="cfg-head" id="cfgToggle">
+          <span id="cfgSummary">내 차: 3종(5톤) · 연비 5.5km/L · 경유 1,550원</span>
+          <span>설정 ▼</span>
+        </div>
+        <div class="cfg-body hidden" id="cfgBody">
+          <div class="cfg-item">
+            <label>차종(톨비기준)</label>
+            <select class="cfg-input" id="cfgVehicle">
+              <option value="1">1종 (1~2.5톤)</option>
+              <option value="3" selected>3종 (3.5~5톤)</option>
+              <option value="4">4종 (8~15톤)</option>
+              <option value="5">5종 (25톤/추레라)</option>
+            </select>
+          </div>
+          <div class="cfg-item">
+            <label>연비 (km/L)</label>
+            <input class="cfg-input" id="cfgEff" type="number" step="0.1" value="5.5">
+          </div>
+          <div class="cfg-item">
+            <label>경유가 (원/L)</label>
+            <input class="cfg-input" id="cfgDiesel" type="number" step="10" value="1550">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>상차지 (출발지 주소 또는 지역명)</label>
+        <input class="input" id="fOrigin" type="text" placeholder="예: 경기도 이천시 마장면">
+        <div class="chip-row">
+          <button type="button" class="chip" data-origin="경기도 이천시 마장면">이천 마장면</button>
+          <button type="button" class="chip" data-origin="인천광역시 중구 신흥동">인천 남항</button>
+          <button type="button" class="chip" data-origin="경기도 평택시 포승읍">평택항</button>
+          <button type="button" class="chip" data-origin="경기도 부천시 소사구">부천 소사구</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>하차지 (도착지 주소 또는 지역명)</label>
+        <input class="input" id="fDest" type="text" placeholder="예: 대구광역시 북구 원대로">
+        <div class="chip-row">
+          <button type="button" class="chip" data-dest="대구광역시 북구">대구 북구</button>
+          <button type="button" class="chip" data-dest="부산광역시 강서구 신항">부산 신항</button>
+          <button type="button" class="chip" data-dest="경상남도 창원시 성산구">창원 성산구</button>
+          <button type="button" class="chip" data-dest="광주광역시 광산구">광주 광산구</button>
+        </div>
+      </div>
+
+      <button type="button" class="tmap-btn" id="tmapBtn">티맵 거리 · 기름값 · 톨비 자동계산</button>
+      <div class="route-result" id="routeResult"></div>
+
+      <div class="field">
+        <label>운임 (원)</label>
+        <input class="input mono" id="fFare" type="number" inputmode="numeric" placeholder="예: 550000">
+        <div class="chip-row">
+          <button type="button" class="chip" data-add="100000">+10만</button>
+          <button type="button" class="chip" data-add="300000">+30만</button>
+          <button type="button" class="chip" data-add="500000">+50만</button>
+          <button type="button" class="chip" data-add="0" style="color:var(--red)">초기화</button>
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="field">
+          <label>기름값(원)</label>
+          <input class="input mono" id="fFuel" type="number" inputmode="numeric" placeholder="자동/직접">
+        </div>
+        <div class="field">
+          <label>톨비(원)</label>
+          <input class="input mono" id="fToll" type="number" inputmode="numeric" placeholder="자동/직접">
+        </div>
+        <div class="field">
+          <label>수수료(원)</label>
+          <input class="input mono" id="fFee" type="number" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>정산 상태</label>
+        <div class="status-toggle">
+          <button type="button" class="toggle-btn active-paid" id="btnPaid">입금 완료</button>
+          <button type="button" class="toggle-btn" id="btnUnpaid">미수금 (나중에)</button>
+        </div>
+      </div>
+
+      <button type="button" class="submit-btn" id="saveBtn">기록 저장하기</button>
+    </div>
+
+    <div class="panel">
+      <div class="filter-bar">
+        <div class="tabs">
+          <button type="button" class="tab active" data-filter="all">전체</button>
+          <button type="button" class="tab" data-filter="unpaid">미수금만</button>
+        </div>
+        <a href="#" class="export-link" id="csvLink" download="차주장부.csv">엑셀(CSV) 저장</a>
+      </div>
+
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const TMAP_KEY = 'UhPjwHfiw35kiAAg7IREA6XxkULw8DZo7qN2018e';
+  const PREFIX = 'truck_pub_trip_';
+  const INIT_KEY = 'truck_pub_init_v1';
+  const CFG_KEY = 'truck_pub_cfg_v1';
+
+  const DEFAULT_EFF = { "1": 8.5, "3": 5.5, "4": 4.2, "5": 3.5 };
+  const SHORT_LABEL = { "1": "1종(1톤)", "3": "3종(5톤)", "4": "4종(11톤)", "5": "5종(추레라)" };
+
+  const now = new Date();
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth() + 1;
+  let paidState = true;
+  let filterMode = 'all';
+  let confirmDeleteId = null;
+  let lastDistKm = null;
+
+  const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
+  const pad = (n) => String(n).padStart(2, '0');
+  const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+  document.getElementById('todayDateLabel').textContent = todayStr;
+
+  function loadCfg() {
+    let cfg = { vehicle_type: "3", fuel_efficiency: 5.5, diesel_price: 1550 };
+    try {
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (saved) cfg = { ...cfg, ...saved };
+    } catch (e) {}
+    document.getElementById('cfgVehicle').value = cfg.vehicle_type;
+    document.getElementById('cfgEff').value = cfg.fuel_efficiency;
+    document.getElementById('cfgDiesel').value = cfg.diesel_price;
+    updateCfgSummary(cfg);
+    return cfg;
+  }
+
+  function saveCfg() {
+    const cfg = {
+      vehicle_type: document.getElementById('cfgVehicle').value,
+      fuel_efficiency: Number(document.getElementById('cfgEff').value) || 5.5,
+      diesel_price: Number(document.getElementById('cfgDiesel').value) || 1550,
+    };
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    updateCfgSummary(cfg);
+  }
+
+  function updateCfgSummary(cfg) {
+    document.getElementById('cfgSummary').textContent =
+      `내 차: ${SHORT_LABEL[cfg.vehicle_type] || '3종'} · 연비 ${cfg.fuel_efficiency}km/L · 경유 ${fmt(cfg.diesel_price)}원`;
+  }
+
+  function seedIfEmpty() {
+    if (localStorage.getItem(INIT_KEY)) return;
+    const ym = `${viewYear}-${pad(viewMonth)}`;
+    const samples = [
+      { id: 's1', date: `${ym}-${pad(Math.max(1, now.getDate() - 2))}`, route: '경기도 이천시 마장면 → 대구광역시 북구', dist: 225.7, fare: 620000, fuel: 63600, toll: 11800, fee: 30000, paid: true },
+      { id: 's2', date: `${ym}-${pad(Math.max(1, now.getDate() - 1))}`, route: '대구광역시 북구 → 경남 창원시', dist: 96.4, fare: 380000, fuel: 27200, toll: 6200, fee: 20000, paid: false }
+    ];
+    samples.forEach(item => localStorage.setItem(PREFIX + item.id, JSON.stringify(item)));
+    localStorage.setItem(INIT_KEY, '1');
+  }
+
+  function loadTrips() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) {
+        try { items.push(JSON.parse(localStorage.getItem(k))); } catch (e) {}
+      }
+    }
+    return items.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function render() {
+    const ym = `${viewYear}-${pad(viewMonth)}`;
+    document.getElementById('monthLabel').textContent = `${viewYear}.${pad(viewMonth)}`;
+
+    const allTrips = loadTrips();
+    const monthTrips = allTrips.filter(t => (t.date || '').startsWith(ym));
+
+    let gross = 0, cost = 0, unpaid = 0;
+    monthTrips.forEach(t => {
+      const f = Number(t.fare) || 0;
+      const c = (Number(t.fuel) || 0) + (Number(t.toll) || 0) + (Number(t.fee) || 0);
+      gross += f;
+      cost += c;
+      if (!t.paid) unpaid += f;
+    });
+
+    const net = gross - cost;
+    const rate = gross > 0 ? Math.round((net / gross) * 100) : 0;
+    const tax = net > 0 ? Math.round(net * 0.1) : 0;
+
+    document.getElementById('tripCount').textContent = `${monthTrips.length}건`;
+    document.getElementById('netTotal').innerHTML = `${fmt(net)}<span>원</span>`;
+    document.getElementById('grossTotal').textContent = `${fmt(gross)}원`;
+    document.getElementById('costTotal').textContent = `${fmt(cost)}원`;
+    document.getElementById('marginRate').textContent = `${rate}%`;
+    document.getElementById('unpaidTotal').textContent = `${fmt(unpaid)}원`;
+    document.getElementById('taxReserve').textContent = `${fmt(tax)}원`;
+
+    const visible = filterMode === 'unpaid' ? monthTrips.filter(t => !t.paid) : monthTrips;
+    const listEl = document.getElementById('logList');
+
+    if (visible.length === 0) {
+      listEl.innerHTML = `<div class="empty">${filterMode === 'unpaid' ? '미수금 내역이 없습니다.' : '이번 달 기록이 아직 없습니다.'}</div>`;
+    } else {
+      listEl.innerHTML = visible.map(t => {
+        const c = (Number(t.fuel) || 0) + (Number(t.toll) || 0) + (Number(t.fee) || 0);
+        const n = (Number(t.fare) || 0) - c;
+        const isDel = confirmDeleteId === t.id;
+        const distBadge = t.dist ? ` · ${t.dist}km` : '';
+        return `
+          <div class="log-item">
+            <div class="log-top">
+              <div>
+                <div class="log-route">${escapeHtml(t.route || '구간 미입력')}</div>
+                <div class="log-date">${escapeHtml(t.date)}${distBadge} · 운임 ${fmt(t.fare)}원</div>
+              </div>
+              <button type="button" class="badge-btn ${t.paid ? 'badge-paid' : 'badge-unpaid'}" data-toggle="${t.id}">
+                ${t.paid ? '입금완료' : '미수금 (터치해서 완료)'}
+              </button>
+            </div>
+            <div class="log-nums">
+              <span>기름 ${fmt(t.fuel)} · 톨 ${fmt(t.toll)} · 수수료 ${fmt(t.fee)}</span>
+              <span class="log-net">+${fmt(n)}원</span>
+            </div>
+            <div class="del-row">
+              ${isDel
+                ? `<button type="button" class="mini-btn danger" data-confirm-del="${t.id}">진짜 삭제</button>
+                   <button type="button" class="mini-btn" data-cancel-del="1">취소</button>`
+                : `<button type="button" class="mini-btn" data-ask-del="${t.id}">삭제</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const rows = [['날짜', '구간', '거리(km)', '운임', '기름값', '톨비', '수수료', '순수익', '정산상태']];
+    monthTrips.forEach(t => {
+      const c = (Number(t.fuel) || 0) + (Number(t.toll) || 0) + (Number(t.fee) || 0);
+      rows.push([t.date, t.route, t.dist || '', t.fare, t.fuel, t.toll, t.fee, (t.fare - c), t.paid ? '입금완료' : '미수금']);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.getElementById('csvLink');
+    link.href = URL.createObjectURL(blob);
+    link.download = `차주장부_${ym}.csv`;
+  }
+
+  async function searchPlaceCoord(keyword) {
+    const url = `https://apis.openapi.sk.com/tmap/pois?version=1&searchKeyword=${encodeURIComponent(keyword)}&count=1`;
+    const r = await fetch(url, { headers: { appKey: TMAP_KEY, Accept: 'application/json' } });
+    if (!r.ok) throw new Error('장소 검색 실패');
+    const d = await r.json();
+    const poi = d?.searchPoiInfo?.pois?.poi?.[0];
+    if (!poi) throw new Error(`'${keyword}' 위치를 찾지 못했습니다. 시/구 또는 도로명으로 입력해 주세요.`);
+    return {
+      x: poi.frontLon || poi.noorLon,
+      y: poi.frontLat || poi.noorLat,
+      name: poi.name || keyword,
+    };
+  }
+
+  document.getElementById('cfgToggle').addEventListener('click', () => {
+    document.getElementById('cfgBody').classList.toggle('hidden');
+  });
+  document.getElementById('cfgVehicle').addEventListener('change', (e) => {
+    document.getElementById('cfgEff').value = DEFAULT_EFF[e.target.value] || 5.5;
+    saveCfg();
+  });
+  document.getElementById('cfgEff').addEventListener('change', saveCfg);
+  document.getElementById('cfgDiesel').addEventListener('change', saveCfg);
+
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    viewMonth--; if (viewMonth < 1) { viewMonth = 12; viewYear--; } render();
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    viewMonth++; if (viewMonth > 12) { viewMonth = 1; viewYear++; } render();
+  });
+
+  document.querySelectorAll('[data-origin]').forEach(btn => {
+    btn.addEventListener('click', () => { document.getElementById('fOrigin').value = btn.dataset.origin; });
+  });
+  document.querySelectorAll('[data-dest]').forEach(btn => {
+    btn.addEventListener('click', () => { document.getElementById('fDest').value = btn.dataset.dest; });
+  });
+  document.querySelectorAll('[data-add]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById('fFare');
+      const add = Number(btn.dataset.add);
+      el.value = add === 0 ? '' : (Number(el.value) || 0) + add;
+    });
+  });
+
+  document.getElementById('tmapBtn').addEventListener('click', async () => {
+    const origin = document.getElementById('fOrigin').value.trim();
+    const dest = document.getElementById('fDest').value.trim();
+    const resBox = document.getElementById('routeResult');
+    const btn = document.getElementById('tmapBtn');
+
+    if (!origin || !dest) {
+      resBox.className = 'route-result show err';
+      resBox.textContent = '상차지와 하차지를 모두 입력해 주세요.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '티맵 경로 · 톨비 조회 중...';
+    resBox.className = 'route-result';
+
+    try {
+      const [p1, p2] = await Promise.all([searchPlaceCoord(origin), searchPlaceCoord(dest)]);
+      const carType = Number(document.getElementById('cfgVehicle').value) || 3;
+      const eff = Math.max(Number(document.getElementById('cfgEff').value) || 5.5, 1.0);
+      const diesel = Math.max(Number(document.getElementById('cfgDiesel').value) || 1550, 500);
+
+      const routeRes = await fetch('https://apis.openapi.sk.com/tmap/routes?version=1', {
+        method: 'POST',
+        headers: {
+          appKey: TMAP_KEY,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          startX: p1.x,
+          startY: p1.y,
+          endX: p2.x,
+          endY: p2.y,
+          carType,
+          reqCoordType: 'WGS84GEO',
+          resCoordType: 'WGS84GEO',
+        }),
+      });
+      if (!routeRes.ok) throw new Error('티맵 경로 계산 실패');
+      const routeData = await routeRes.json();
+      const props = routeData?.features?.[0]?.properties;
+      if (!props) throw new Error('경로 결과를 받지 못했습니다.');
+
+      const distKm = Math.round((props.totalDistance / 1000) * 10) / 10;
+      const mins = Math.round(props.totalTime / 60);
+      const toll = Number(props.totalFare) || 0;
+      const fuel = Math.round(((distKm / eff) * diesel) / 100) * 100;
+
+      lastDistKm = distKm;
+      document.getElementById('fFuel').value = fuel;
+      document.getElementById('fToll').value = toll;
+
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      const timeStr = h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+
+      resBox.className = 'route-result show';
+      resBox.innerHTML = `
+        <strong>TMAP 기준 ${distKm}km · 약 ${timeStr}</strong><br>
+        (${escapeHtml(p1.name)} → ${escapeHtml(p2.name)})<br>
+        <span style="color:var(--text-sub)">* 예상 기름값(${fmt(fuel)}원)·실제 톨비(${fmt(toll)}원)가 입력됐어요.</span>
+      `;
+    } catch (err) {
+      resBox.className = 'route-result show err';
+      resBox.textContent = err.message || '경로 조회 오류가 발생했습니다.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '티맵 거리 · 기름값 · 톨비 자동계산';
+    }
+  });
+
+  const btnPaid = document.getElementById('btnPaid');
+  const btnUnpaid = document.getElementById('btnUnpaid');
+  btnPaid.addEventListener('click', () => {
+    paidState = true;
+    btnPaid.className = 'toggle-btn active-paid';
+    btnUnpaid.className = 'toggle-btn';
+  });
+  btnUnpaid.addEventListener('click', () => {
+    paidState = false;
+    btnPaid.className = 'toggle-btn';
+    btnUnpaid.className = 'toggle-btn active-unpaid';
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const origin = document.getElementById('fOrigin').value.trim();
+    const dest = document.getElementById('fDest').value.trim();
+    const route = (origin && dest) ? `${origin} → ${dest}` : (origin || dest || '운행 건');
+    const fare = Number(document.getElementById('fFare').value) || 0;
+    const fuel = Number(document.getElementById('fFuel').value) || 0;
+    const toll = Number(document.getElementById('fToll').value) || 0;
+    const fee = Number(document.getElementById('fFee').value) || 0;
+
+    if (!origin && !dest && fare === 0) return;
+
+    const id = 't_' + Date.now();
+    const item = { id, date: todayStr, route, dist: lastDistKm, fare, fuel, toll, fee, paid: paidState };
+    localStorage.setItem(PREFIX + id, JSON.stringify(item));
+
+    document.getElementById('fOrigin').value = '';
+    document.getElementById('fDest').value = '';
+    document.getElementById('fFare').value = '';
+    document.getElementById('fFuel').value = '';
+    document.getElementById('fToll').value = '';
+    document.getElementById('fFee').value = '';
+    document.getElementById('routeResult').className = 'route-result';
+    lastDistKm = null;
+
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth() + 1;
+    render();
+  });
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      filterMode = tab.dataset.filter;
+      render();
+    });
+  });
+
+  document.getElementById('logList').addEventListener('click', (e) => {
+    const toggleId = e.target.dataset.toggle;
+    if (toggleId) {
+      const raw = localStorage.getItem(PREFIX + toggleId);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        obj.paid = !obj.paid;
+        localStorage.setItem(PREFIX + toggleId, JSON.stringify(obj));
+        render();
+      }
+      return;
+    }
+    if (e.target.dataset.askDel) { confirmDeleteId = e.target.dataset.askDel; render(); return; }
+    if (e.target.dataset.cancelDel) { confirmDeleteId = null; render(); return; }
+    if (e.target.dataset.confirmDel) { localStorage.removeItem(PREFIX + e.target.dataset.confirmDel); confirmDeleteId = null; render(); }
+  });
+
+  loadCfg();
+  seedIfEmpty();
+  render();
+})();
+</script>
+</body>
+</html>
